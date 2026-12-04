@@ -15,15 +15,15 @@ from matplotlib.lines import Line2D
 from scipy.cluster.hierarchy import linkage, fcluster, dendrogram
 
 #%% 1. Load data
-expression = pd.read_csv('train_expression_log2TPM.csv', index_col=0)  # training TCGA expression data
-metadata = pd.read_csv("train_metadata.csv", index_col=0)  # training metadata
-hallmarks = pd.read_csv("hallmark_genes_core.csv") # one column per hallmark
+expression = pd.read_csv('CompBME_Module_4/train_expression_log2TPM.csv', index_col=0)  # training TCGA expression data
+metadata = pd.read_csv("CompBME_Module_4/train_metadata.csv", index_col=0)  # training metadata
+hallmarks = pd.read_csv("CompBME_Module_4/hallmark_genes_core.csv") # one column per hallmark
 
 #%%  2. Filter genes based on hallmark and samples based on metadata
-HALLMARK = "Resisting Cell Death"           # column name(s) in hallmark_genes_core.csv
+HALLMARK = "Tumor-Promoting Inflammation"   # column name(s) in hallmark_genes_core.csv
 genes = hallmarks[HALLMARK].dropna()        # drop the NA values in hallmark column
 X = expression[genes]                       # expression data for selected hallmark
-metadata = metadata.loc[X.index]               # match metadata rows to expression rows using the sample ID
+metadata = metadata.loc[X.index]            # match metadata rows to expression rows using the sample ID
 
 print(f"{X.shape[1]} genes, {X.shape[0]} samples") # print the number of genes and samples
 
@@ -72,8 +72,8 @@ plt.tight_layout()
 plt.show()
 
 #%% 6. Perform hierarchical clustering (euclidean distance, ward linkage)
-K = 4 # initial number of clusters to try
-tree = linkage(PCs, method="ward", metric="euclidean") # customize the method and metric if you choose
+K = 6 # initial number of clusters to try
+tree = linkage(PCs, method="average", metric="euclidean") # customize the method and metric if you choose
 hier_labels = fcluster(tree, t=K, criterion="maxclust") 
 
 # Dendrogram: the dashed line shows where the tree is cut into K clusters
