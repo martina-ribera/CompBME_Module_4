@@ -47,11 +47,22 @@ plt.tight_layout()
 plt.show()
 
 # plot scatterplot of PCA results, colored by metadata category
+# PC1 vs PC2
 metadata_label = "cancer_type" # label by cancer_type
 plt.figure(figsize=(8, 6))
 sns.scatterplot(x=PCs["PC1"], y=PCs["PC2"], hue=metadata[metadata_label], s=12, palette="husl") # plotting PC1 vs. PC2
 plt.xlabel(f"PC1 ({variance_explained[0]:.1f}%)")
 plt.ylabel(f"PC2 ({variance_explained[1]:.1f}%)")
+plt.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=7, title=metadata_label)
+plt.title("PCA colored by " + metadata_label)
+plt.tight_layout()
+plt.show()
+
+# PC1 vs PC3
+plt.figure(figsize=(8, 6))
+sns.scatterplot(x=PCs["PC1"], y=PCs["PC3"], hue=metadata[metadata_label], s=12, palette="husl") # plotting PC1 vs. PC2
+plt.xlabel(f"PC1 ({variance_explained[0]:.1f}%)")
+plt.ylabel(f"PC3 ({variance_explained[2]:.1f}%)")
 plt.legend(bbox_to_anchor=(1.02, 1), loc="upper left", fontsize=7, title=metadata_label)
 plt.title("PCA colored by " + metadata_label)
 plt.tight_layout()
@@ -72,6 +83,15 @@ pd.concat([loadings.head(5), loadings.tail(5)]).plot.barh()
 plt.xlabel("PC2 loading")
 plt.ylabel("Gene")
 plt.title("Genes contributing most to PC2")
+plt.tight_layout()
+plt.show()
+
+# plot the top 5 positive and top 5 negative PC3 loadings
+loadings = pd.Series(pca.components_[2], index=X.columns).sort_values()
+pd.concat([loadings.head(5), loadings.tail(5)]).plot.barh()
+plt.xlabel("PC3 loading")
+plt.ylabel("Gene")
+plt.title("Genes contributing most to PC3")
 plt.tight_layout()
 plt.show()
 
@@ -117,6 +137,24 @@ plt.tight_layout()
 plt.show()
 
 # plot fraction of cancer types in each cluster 
+ct = pd.crosstab(km_labels, metadata[metadata_label], normalize="index")   # each row sums to 1
+sns.heatmap(ct, vmin = 0, vmax = 1, cmap="viridis", cbar_kws={"label": "Fraction of cluster"})
+plt.title("Fraction of Cancer Types in each Cluster")
+plt.xlabel(metadata_label); plt.ylabel("Cluster")
+plt.show()
+
+# scatterplot colored by the k-means clusters
+plot_df = PCs[["PC1", "PC3"]].assign(cluster=km_labels)
+plt.figure(figsize=(8, 6))
+sns.scatterplot(data=plot_df, x="PC1", y="PC3", hue="cluster", palette=sns.color_palette("tab10", K), s=18, alpha=0.7)
+plt.scatter(centroids[:, 0], centroids[:, 1], marker="X", s=150, color="black", edgecolor="white", label="Centroid", zorder=3) # final centroids
+plt.xlabel(f"PC1 ({variance_explained[0]:.1f}%)")
+plt.ylabel(f"PC3 ({variance_explained[2]:.1f}%)")
+plt.legend(title="Cluster")
+plt.title(f"K-means clusters, K = {K}")
+plt.tight_layout()
+plt.show()
+
 ct = pd.crosstab(km_labels, metadata[metadata_label], normalize="index")   # each row sums to 1
 sns.heatmap(ct, vmin = 0, vmax = 1, cmap="viridis", cbar_kws={"label": "Fraction of cluster"})
 plt.title("Fraction of Cancer Types in each Cluster")

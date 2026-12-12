@@ -16,9 +16,9 @@ from sklearn.metrics import precision_score, recall_score, f1_score
 from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay, PrecisionRecallDisplay
 
 #%% 1. Load data
-expression = pd.read_csv("train_expression_log2TPM.csv", index_col=0)  # rows = samples, columns = genes
-metadata = pd.read_csv("train_metadata.csv", index_col=0)              # rows = samples
-hallmarks = pd.read_csv("hallmark_genes_core.csv")                     # one column per hallmark
+expression = pd.read_csv("CompBME_Module_4/train_expression_log2TPM.csv", index_col=0)  # rows = samples, columns = genes
+metadata = pd.read_csv("CompBME_Module_4/train_metadata.csv", index_col=0)              # rows = samples
+hallmarks = pd.read_csv("CompBME_Module_4/hallmark_genes_core.csv")                     # one column per hallmark
 
 #%% 2. Your settings
 HALLMARK = "Resisting Cell Death"   # column name in hallmark_genes_core.csv
@@ -227,8 +227,8 @@ print(f"Validation accuracy after tuning:  {final_rf.score(X_val, y_val):.2f}")
 # ======================================================================================================
 
 #%% 8. Load the test data and prepare it exactly like the training data
-test_expression = pd.read_csv("test_expression_log2TPM.csv", index_col=0)
-test_metadata = pd.read_csv("test_metadata.csv", index_col=0)
+test_expression = pd.read_csv("CompBME_Module_4/test_expression_log2TPM.csv", index_col=0)
+test_metadata = pd.read_csv("CompBME_Module_4/test_metadata.csv", index_col=0)
 
 X_test = test_expression[genes]             # same genes as the training data
 if CANCERS is not None:
